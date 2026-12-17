@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title','Dashboard')
+@section('content')
+<div class="container py-5"><div class="mb-4"><span class="text-info fw-semibold">OVERVIEW</span><h1 class="fw-bold">Dashboard {{ auth()->user()->role==='admin'?'Administrator':'Pelanggan' }}</h1><p class="muted">Halo, {{ auth()->user()->name }}. Berikut ringkasan aktivitas Anda.</p></div>
+<div class="row g-3 mb-4">@foreach($stats as $key=>$value)<div class="col-6 col-lg-3"><div class="card p-4 h-100"><div class="muted text-capitalize">{{ str_replace('_',' ',$key) }}</div><div class="stat">{{ $key==='revenue'?'Rp'.number_format($value,0,',','.'):number_format($value) }}</div></div></div>@endforeach</div>
+<div class="card p-4"><h5 class="fw-bold">Pemesanan terbaru</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Kode</th>@if(auth()->user()->role==='admin')<th>Pelanggan</th>@endif<th>Paket</th><th>Status</th><th>Total</th></tr></thead><tbody>@forelse($recent as $b)<tr><td>{{ $b->booking_code }}</td>@if(auth()->user()->role==='admin')<td>{{ $b->user->name }}</td>@endif<td>{{ $b->package->name }}</td><td><span class="badge text-bg-{{ $b->status==='confirmed'?'success':($b->status==='cancelled'?'secondary':'warning') }}">{{ ucfirst($b->status) }}</span></td><td>Rp{{ number_format($b->total_price,0,',','.') }}</td></tr>@empty<tr><td colspan="5" class="text-center muted">Belum ada pemesanan.</td></tr>@endforelse</tbody></table></div></div></div>
+@endsection
